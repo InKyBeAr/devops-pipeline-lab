@@ -99,3 +99,17 @@ Real problems hit while building the pipeline:
 ## Demo
 
 Live demo available on request.
+
+## Screenshots
+
+**Pipeline run (build and deploy)**
+
+![GitHub Actions run](docs/screenshots/actions-green.png)
+
+**Application served through Nginx**
+
+![App response](docs/screenshots/app-browser.png)
+
+**Containers on the EC2 server**
+
+![docker compose ps](docs/screenshots/compose-ps.png)
