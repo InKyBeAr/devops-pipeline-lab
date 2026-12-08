@@ -91,10 +91,10 @@ Real problems hit while building the pipeline:
 
 ## Roadmap
 
-- [ ] Security gates before deploy: Gitleaks (secrets), Bandit (Python SAST), Trivy (image CVEs)
+- [x] Security gates before deploy: Gitleaks (secrets), Bandit (Python SAST), Trivy (image CVEs)
 - [ ] Post-deploy health check that fails the job on a non-200 response
 - [ ] Push images to GitHub Container Registry and pull them on the server
-- [ ] Branch protection requiring PRs and a passing build
+- [x] Branch protection requiring PRs and a passing build
 
 ## Demo
 
@@ -113,3 +113,21 @@ Live demo available on request.
 **Containers on the EC2 server**
 
 ![docker compose ps](docs/screenshots/compose-ps.png)
+
+## Security gates (DevSecOps)
+
+Every pull request runs three automated checks before anything can be merged or deployed. `deploy` only runs if all of them pass.
+
+| Gate | Tool | What it catches | Fails the check when |
+|---|---|---|---|
+| Secrets scan | Gitleaks | Hardcoded keys, tokens and passwords in code and Git history | any secret is found |
+| SAST | Bandit | Insecure Python patterns (shell injection, hardcoded credentials, unsafe functions) | a medium or high severity issue is found |
+| Image scan | Trivy | Known CVEs in OS packages and Python libraries in the built image | a fixable HIGH or CRITICAL vulnerability is found |
+
+`main` is protected by a branch ruleset: changes need a pull request, and the `build`, `secrets-scan` and `sast` checks must pass.
+
+### Verified by breaking it on purpose
+A test branch with a fake AWS key and a `subprocess` call using `shell=True` on a function argument turned the Gitleaks and Bandit checks red and blocked the merge. The branch was deleted without merging.
+
+### Real finding fixed
+The first Trivy scan reported 54 HIGH and CRITICAL findings in the base image. Filtering to fixable ones left 7 (OpenSSL and zstd packages). Adding an OS package upgrade step to the Dockerfile cleared them, and the pipeline now fails if fixable ones come back.
