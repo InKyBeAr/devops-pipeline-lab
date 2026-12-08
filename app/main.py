@@ -5,7 +5,7 @@ app = Flask(__name__)
 
 @app.get("/")
 def index():
-    return jsonify(message="Hello from the pipeline", host=socket.gethostname())
+    return jsonify(message="Deployed by GitHub Actions", host=socket.gethostname())
 
 @app.get("/health")
 def health():
