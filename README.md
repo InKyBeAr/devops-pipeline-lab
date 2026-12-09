@@ -131,3 +131,20 @@ A test branch with a fake AWS key and a `subprocess` call using `shell=True` on 
 
 ### Real finding fixed
 The first Trivy scan reported 54 HIGH and CRITICAL findings in the base image. Filtering to fixable ones left 7 (OpenSSL and zstd packages). Adding an OS package upgrade step to the Dockerfile cleared them, and the pipeline now fails if fixable ones come back.
+
+## Infrastructure as Code (Terraform)
+
+The `infra/` folder provisions an AWS EC2 instance, security group and key pair with Terraform, as a repeatable alternative to console clicks.
+
+```bash
+cd infra
+terraform init
+terraform plan      # preview, creates nothing
+terraform apply     # create
+terraform destroy   # remove everything it created
+```
+
+- Variables for region, instance type, allowed SSH range and key path
+- A data source looks up the latest Ubuntu 24.04 image
+- Outputs print the public IP and SSH command
+- State files are excluded from Git; the provider version is pinned by the committed lock file
