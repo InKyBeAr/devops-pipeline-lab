@@ -148,3 +148,20 @@ terraform destroy   # remove everything it created
 - A data source looks up the latest Ubuntu 24.04 image
 - Outputs print the public IP and SSH command
 - State files are excluded from Git; the provider version is pinned by the committed lock file
+
+## Infrastructure as Code (Terraform)
+
+The `infra/` folder provisions an AWS EC2 instance, security group and key pair with Terraform, as a repeatable alternative to console clicks.
+
+```bash
+cd infra
+terraform init
+terraform plan      # preview, creates nothing
+terraform apply     # create
+terraform destroy   # remove everything it created
+```
+
+- Variables for region, instance type, allowed SSH range and key path
+- A data source looks up the latest Ubuntu 24.04 image
+- Outputs print the public IP and SSH command
+- State files are excluded from Git; the provider version is pinned by the committed lock file
