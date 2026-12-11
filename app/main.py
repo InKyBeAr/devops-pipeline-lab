@@ -1,7 +1,9 @@
+from prometheus_flask_exporter import PrometheusMetrics
 from flask import Flask, jsonify
 import socket
 
 app = Flask(__name__)
+metrics = PrometheusMetrics(app)
 
 @app.get("/")
 def index():

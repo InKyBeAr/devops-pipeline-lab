@@ -148,3 +148,5 @@ terraform destroy   # remove everything it created
 - A data source looks up the latest Ubuntu 24.04 image
 - Outputs print the public IP and SSH command
 - State files are excluded from Git; the provider version is pinned by the committed lock file
+
+![Grafana dashboard](docs/screenshots/grafana-dashboard.png)
