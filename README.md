@@ -164,3 +164,20 @@ docker compose --profile monitoring up -d --build
 - Nginx returns 404 for `/metrics`, so metrics are never public; Prometheus scrapes the app directly over the internal Docker network
 - Named volumes keep Prometheus data and Grafana dashboards across restarts
 - Example queries: `sum(rate(flask_http_request_total[1m]))` for requests per second, and a `histogram_quantile` over the duration histogram for p95 latency
+
+## Kubernetes (local kind cluster)
+
+The `k8s/` folder runs the app on a local Kubernetes cluster created with kind.
+
+```bash
+kind create cluster --name lab
+docker build -t lab-app:k8s ./app
+kind load docker-image lab-app:k8s --name lab
+kubectl apply -f k8s/
+kubectl get deploy,pods,svc
+```
+
+- Deployment with 2 replicas, readiness and liveness probes on `/health`, and CPU and memory requests and limits
+- Service load-balances traffic across the pods
+- Verified self-healing (deleted pod replaced automatically), scaling with `kubectl scale`, and a zero-downtime rolling update with `kubectl rollout undo` for rollback
+- Not part of the CI/CD deploy; the EC2 server still runs Docker Compose
