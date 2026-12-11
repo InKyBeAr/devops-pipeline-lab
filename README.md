@@ -148,3 +148,19 @@ terraform destroy   # remove everything it created
 - A data source looks up the latest Ubuntu 24.04 image
 - Outputs print the public IP and SSH command
 - State files are excluded from Git; the provider version is pinned by the committed lock file
+
+![Grafana dashboard](docs/screenshots/grafana-dashboard.png)
+
+## Monitoring (Prometheus and Grafana)
+
+The Flask app exposes request metrics through `prometheus-flask-exporter`. Prometheus scrapes them and Grafana charts them.
+
+```bash
+docker compose --profile monitoring up -d --build
+# Prometheus: http://localhost:9090   Grafana: http://localhost:3000
+```
+
+- Both services bind to `127.0.0.1` only and sit behind a Compose profile, so the normal deploy on the small EC2 instance does not start them
+- Nginx returns 404 for `/metrics`, so metrics are never public; Prometheus scrapes the app directly over the internal Docker network
+- Named volumes keep Prometheus data and Grafana dashboards across restarts
+- Example queries: `sum(rate(flask_http_request_total[1m]))` for requests per second, and a `histogram_quantile` over the duration histogram for p95 latency
